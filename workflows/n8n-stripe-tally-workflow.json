@@ -1,0 +1,864 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "stripe-webhook",
+        "options": {}
+      },
+      "id": "8ded4b75-6938-41c1-adeb-89f0b48443e6",
+      "name": "Webhook — Stripe Events",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        -944,
+        64
+      ],
+      "webhookId": "stripe-webhook"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{$json[\"body\"][\"type\"]}}",
+              "value2": "checkout.session.completed"
+            }
+          ]
+        }
+      },
+      "id": "f651011e-add0-4e1b-9060-f879774f64a7",
+      "name": "IF — checkout.session.completed",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        -720,
+        64
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{$json[\"body\"][\"type\"]}}",
+              "value2": "invoice.paid"
+            }
+          ]
+        }
+      },
+      "id": "87ef2833-380a-4c23-b2b6-de7c9af344eb",
+      "name": "IF — invoice.paid",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        -720,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{$json[\"body\"][\"type\"]}}",
+              "value2": "customer.subscription.deleted"
+            }
+          ]
+        }
+      },
+      "id": "a2aef5d6-ecb4-481e-8bf1-8f552b539d30",
+      "name": "IF — subscription.deleted",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        -720,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "customer_email",
+              "value": "={{$json[\"body\"][\"data\"][\"object\"][\"customer_details\"][\"email\"] || $json[\"body\"][\"data\"][\"object\"][\"customer_email\"]}}"
+            },
+            {
+              "name": "customer_name",
+              "value": "={{$json[\"body\"][\"data\"][\"object\"][\"customer_details\"][\"name\"] || 'Unknown'}}"
+            },
+            {
+              "name": "stripe_customer_id",
+              "value": "={{$json[\"body\"][\"data\"][\"object\"][\"customer\"]}}"
+            },
+            {
+              "name": "stripe_session_id",
+              "value": "={{$json[\"body\"][\"data\"][\"object\"][\"id\"]}}"
+            },
+            {
+              "name": "amount_total",
+              "value": "={{$json[\"body\"][\"data\"][\"object\"][\"amount_total\"] / 100}}"
+            },
+            {
+              "name": "currency",
+              "value": "={{$json[\"body\"][\"data\"][\"object\"][\"currency\"].toUpperCase()}}"
+            },
+            {
+              "name": "payment_status",
+              "value": "={{$json[\"body\"][\"data\"][\"object\"][\"payment_status\"]}}"
+            },
+            {
+              "name": "subscription_id",
+              "value": "={{$json[\"body\"][\"data\"][\"object\"][\"subscription\"] || null}}"
+            },
+            {
+              "name": "mode",
+              "value": "={{$json[\"body\"][\"data\"][\"object\"][\"mode\"]}}"
+            },
+            {
+              "name": "event_created_at",
+              "value": "={{new Date($json[\"body\"][\"created\"] * 1000).toISOString()}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "3ef56758-fdaa-415d-b6c4-bc3d93f4c6a8",
+      "name": "Extract — Checkout Data",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        -480,
+        64
+      ]
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "customer_email",
+              "value": "={{$json[\"body\"][\"data\"][\"object\"][\"customer_email\"]}}"
+            },
+            {
+              "name": "stripe_customer_id",
+              "value": "={{$json[\"body\"][\"data\"][\"object\"][\"customer\"]}}"
+            },
+            {
+              "name": "invoice_id",
+              "value": "={{$json[\"body\"][\"data\"][\"object\"][\"id\"]}}"
+            },
+            {
+              "name": "amount_paid",
+              "value": "={{$json[\"body\"][\"data\"][\"object\"][\"amount_paid\"] / 100}}"
+            },
+            {
+              "name": "subscription_id",
+              "value": "={{$json[\"body\"][\"data\"][\"object\"][\"subscription\"]}}"
+            },
+            {
+              "name": "event_created_at",
+              "value": "={{new Date($json[\"body\"][\"created\"] * 1000).toISOString()}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "e5bb1101-1365-4b84-a061-6c0157060a25",
+      "name": "Extract — Invoice Data",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        -480,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "stripe_customer_id",
+              "value": "={{$json[\"body\"][\"data\"][\"object\"][\"customer\"]}}"
+            },
+            {
+              "name": "subscription_id",
+              "value": "={{$json[\"body\"][\"data\"][\"object\"][\"id\"]}}"
+            },
+            {
+              "name": "cancel_at",
+              "value": "={{new Date($json[\"body\"][\"data\"][\"object\"][\"canceled_at\"] * 1000).toISOString()}}"
+            },
+            {
+              "name": "event_created_at",
+              "value": "={{new Date($json[\"body\"][\"created\"] * 1000).toISOString()}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "5c9fb4ec-b788-4acb-b999-c4be39640763",
+      "name": "Extract — Cancellation Data",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        -480,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "clients",
+        "filterType": "string",
+        "filterString": "eq(subscription_id,{{$json[\"subscription_id\"]}})",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "status",
+              "fieldValue": "cancelled"
+            },
+            {
+              "fieldId": "cancelled_at",
+              "fieldValue": "={{$json[\"cancel_at\"]}}"
+            }
+          ]
+        }
+      },
+      "id": "a164a842-017a-42d0-9b07-1df54028ddaa",
+      "name": "Supabase — UPDATE status=cancelled",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        432
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "VXDoDZGVmpgBHmeW",
+          "name": "Supabase account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fromEmail": "onboarding@resend.dev",
+        "toEmail": "prindiquielv@gmail.com",
+        "subject": "🎉 New Client — {{$node[\"Extract — Checkout Data\"].json[\"customer_name\"]}}",
+        "text": "=New client signed up!\n\nName: {{$node[\"Extract — Checkout Data\"].json[\"customer_name\"]}}\nEmail: {{$node[\"Extract — Checkout Data\"].json[\"customer_email\"]}}\nAmount: ${{$node[\"Extract — Checkout Data\"].json[\"amount_total\"]}}",
+        "options": {}
+      },
+      "id": "cf463aa2-4405-445a-9198-e2650edc2c8c",
+      "name": "Email — New Client Alert",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "ec2e36da-68cf-407a-bf3b-155a7b2fc0ed",
+      "credentials": {
+        "smtp": {
+          "id": "tdBETvVkJmjnS3Kl",
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fromEmail": "onboarding@resend.dev",
+        "toEmail": "prindiquielv@gmail.com",
+        "subject": "💳 Payment Received — {{$node[\"Extract — Invoice Data\"].json[\"customer_email\"]}}",
+        "text": "=Payment received!\n\nEmail: {{$json[\"customer_email\"]}}\nAmount: ${{$json[\"amount_paid\"]}}\nInvoice: {{$json[\"invoice_id\"]}}\nSubscription: {{$json[\"subscription_id\"]}}\nDate: {{$json[\"event_created_at\"]}}",
+        "options": {}
+      },
+      "id": "abf40d14-8110-4b50-b00b-db78482fa73b",
+      "name": "Email — Payment Alert",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2,
+      "position": [
+        0,
+        240
+      ],
+      "webhookId": "981daebf-4bdd-45e5-9275-c0bb4db54a75",
+      "credentials": {
+        "smtp": {
+          "id": "tdBETvVkJmjnS3Kl",
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fromEmail": "onboarding@resend.dev",
+        "toEmail": "prindiquielv@gmail.com",
+        "subject": "😢 Cancellation — {{$node[\"Extract — Cancellation Data\"].json[\"stripe_customer_id\"]}}",
+        "text": "=Subscription cancelled!\n\nCustomer: {{$json[\"stripe_customer_id\"]}}\nSubscription: {{$json[\"subscription_id\"]}}\nCancelled at: {{$json[\"cancel_at\"]}}",
+        "options": {}
+      },
+      "id": "15db5e9f-9fbc-4c4e-a276-82293b1670f8",
+      "name": "Email — Cancellation Alert",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2,
+      "position": [
+        0,
+        432
+      ],
+      "webhookId": "c823c9ad-c42f-4835-85e7-83126f5df624",
+      "credentials": {
+        "smtp": {
+          "id": "tdBETvVkJmjnS3Kl",
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "tableId": "clients",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "email",
+              "fieldValue": "={{$json[\"body\"][\"data\"][\"object\"][\"customer_details\"][\"email\"] || $json[\"body\"][\"data\"][\"object\"][\"customer_email\"]}}"
+            },
+            {
+              "fieldId": "name",
+              "fieldValue": "={{$json[\"body\"][\"data\"][\"object\"][\"customer_details\"][\"name\"] || 'Unknown'}}"
+            },
+            {
+              "fieldId": "stripe_customer_id",
+              "fieldValue": "={{$json[\"body\"][\"data\"][\"object\"][\"customer\"]}}"
+            },
+            {
+              "fieldId": "stripe_session_id",
+              "fieldValue": "={{$json[\"body\"][\"data\"][\"object\"][\"id\"]}}"
+            },
+            {
+              "fieldId": "subscription_id",
+              "fieldValue": "={{$json[\"body\"][\"data\"][\"object\"][\"subscription\"]}}"
+            },
+            {
+              "fieldId": "amount",
+              "fieldValue": "={{$json[\"body\"][\"data\"][\"object\"][\"amount_total\"] / 100}}"
+            },
+            {
+              "fieldId": "currency",
+              "fieldValue": "={{$json[\"body\"][\"data\"][\"object\"][\"currency\"].toUpperCase()}}"
+            },
+            {
+              "fieldId": "status",
+              "fieldValue": "active"
+            },
+            {
+              "fieldId": "mode",
+              "fieldValue": "={{$json[\"body\"][\"data\"][\"object\"][\"mode\"]}}"
+            },
+            {
+              "fieldId": "created_at",
+              "fieldValue": "={{new Date($json[\"body\"][\"created\"] * 1000).toISOString()}}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        -272,
+        64
+      ],
+      "id": "02b82cd5-0e69-48fe-8923-bde32147e58d",
+      "name": "Create a row",
+      "credentials": {
+        "supabaseApi": {
+          "id": "VXDoDZGVmpgBHmeW",
+          "name": "Supabase account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "tableId": "payments",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "email",
+              "fieldValue": "={{$json[\"customer_email\"]}}"
+            },
+            {
+              "fieldId": "stripe_customer_id",
+              "fieldValue": "={{$json[\"stripe_customer_id\"]}}"
+            },
+            {
+              "fieldId": "invoice_id",
+              "fieldValue": "={{$json[\"invoice_id\"]}}"
+            },
+            {
+              "fieldId": "subscription_id",
+              "fieldValue": "={{$json[\"subscription_id\"]}}"
+            },
+            {
+              "fieldId": "amount",
+              "fieldValue": "={{$json[\"amount_paid\"]}}"
+            },
+            {
+              "fieldId": "paid_at",
+              "fieldValue": "={{$json[\"event_created_at\"]}}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        -272,
+        240
+      ],
+      "id": "e10b288b-ebca-4604-a02c-54a4749174f7",
+      "name": "Create a row1",
+      "credentials": {
+        "supabaseApi": {
+          "id": "VXDoDZGVmpgBHmeW",
+          "name": "Supabase account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{$node[\"Extract — Checkout Data\"].json[\"payment_status\"]}}",
+              "value2": "paid"
+            },
+            {
+              "value1": "={{$node[\"Extract — Checkout Data\"].json[\"mode\"]}}",
+              "value2": "payment"
+            }
+          ]
+        }
+      },
+      "id": "c7e4f2a0-8b1c-4d9e-a3f5-2b0000000001",
+      "name": "IF — one-time checkout paid",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        -180,
+        64
+      ]
+    },
+    {
+      "parameters": {
+        "tableId": "payments",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "email",
+              "fieldValue": "={{ $node[\"Extract — Checkout Data\"].json[\"customer_email\"] }}"
+            },
+            {
+              "fieldId": "stripe_customer_id",
+              "fieldValue": "={{ $node[\"Extract — Checkout Data\"].json[\"stripe_customer_id\"] || $node[\"Extract — Checkout Data\"].json[\"stripe_session_id\"] }}"
+            },
+            {
+              "fieldId": "invoice_id",
+              "fieldValue": "={{ $node[\"Extract — Checkout Data\"].json[\"stripe_session_id\"] }}"
+            },
+            {
+              "fieldId": "subscription_id",
+              "fieldValue": "={{ $node[\"Extract — Checkout Data\"].json[\"subscription_id\"] }}"
+            },
+            {
+              "fieldId": "amount",
+              "fieldValue": "={{ $node[\"Extract — Checkout Data\"].json[\"amount_total\"] }}"
+            },
+            {
+              "fieldId": "paid_at",
+              "fieldValue": "={{ $node[\"Extract — Checkout Data\"].json[\"event_created_at\"] }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        40,
+        32
+      ],
+      "id": "c7e4f2a0-8b1c-4d9e-a3f5-2b0000000002",
+      "name": "Supabase — INSERT payment (checkout)",
+      "credentials": {
+        "supabaseApi": {
+          "id": "VXDoDZGVmpgBHmeW",
+          "name": "Supabase account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "tally-webhook",
+        "options": {}
+      },
+      "id": "cf805196-ea30-41cf-b08b-e91909a90a39",
+      "name": "Webhook — Tally Form",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        -944,
+        704
+      ],
+      "webhookId": "tally-webhook"
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "lead_name",
+              "value": "={{$json[\"body\"][\"data\"][\"fields\"].find(f => f.label.toLowerCase().includes('name') && !f.label.toLowerCase().includes('company'))?.value || 'Unknown'}}"
+            },
+            {
+              "name": "lead_email",
+              "value": "={{$json[\"body\"][\"data\"][\"fields\"].find(f => f.label.toLowerCase().includes('email'))?.value || ''}}"
+            },
+            {
+              "name": "lead_company",
+              "value": "={{$json[\"body\"][\"data\"][\"fields\"].find(f => f.label.toLowerCase().includes('company'))?.value || ''}}"
+            },
+            {
+              "name": "lead_problem",
+              "value": "={{$json[\"body\"][\"data\"][\"fields\"].find(f => f.label.toLowerCase().includes('problem') || f.label.toLowerCase().includes('help') || f.label.toLowerCase().includes('challenge'))?.value || ''}}"
+            },
+            {
+              "name": "lead_budget",
+              "value": "={{$json[\"body\"][\"data\"][\"fields\"].find(f => f.label.toLowerCase().includes('budget'))?.value || ''}}"
+            },
+            {
+              "name": "form_id",
+              "value": "={{$json[\"body\"][\"data\"][\"formId\"]}}"
+            },
+            {
+              "name": "submitted_at",
+              "value": "={{$json[\"body\"][\"data\"][\"createdAt\"] || new Date().toISOString()}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "7192d2dd-bc64-47b4-93cd-6078a9fbbff0",
+      "name": "Extract — Lead Data",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        -704,
+        704
+      ]
+    },
+    {
+      "parameters": {
+        "tableId": "leads",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "name",
+              "fieldValue": "={{$json[\"lead_name\"]}}"
+            },
+            {
+              "fieldId": "email",
+              "fieldValue": "={{$json[\"lead_email\"]}}"
+            },
+            {
+              "fieldId": "company",
+              "fieldValue": "={{$json[\"lead_company\"]}}"
+            },
+            {
+              "fieldId": "problem",
+              "fieldValue": "={{$json[\"lead_problem\"]}}"
+            },
+            {
+              "fieldId": "budget",
+              "fieldValue": "={{$json[\"lead_budget\"]}}"
+            },
+            {
+              "fieldId": "status",
+              "fieldValue": "new"
+            },
+            {
+              "fieldId": "source",
+              "fieldValue": "tally_form"
+            },
+            {
+              "fieldId": "created_at",
+              "fieldValue": "={{$json[\"submitted_at\"]}}"
+            }
+          ]
+        }
+      },
+      "id": "71654c61-9d72-4aa6-b7b3-38971b16d10c",
+      "name": "Supabase — INSERT lead",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        -464,
+        704
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "VXDoDZGVmpgBHmeW",
+          "name": "Supabase account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fromEmail": "onboarding@resend.dev",
+        "toEmail": "={{$node[\"Extract — Lead Data\"].json[\"lead_email\"]}}",
+        "subject": "Thanks for reaching out! 👋",
+        "text": "=Hey {{$node[\"Extract — Lead Data\"].json[\"lead_name\"]}},\n\nThanks for filling out the form! I got your message and will reach out within 24 hours.\n\nHere's a quick look at what we can help you with:\n- Full social media strategy built for your brand\n- Content creation: copy, graphics, scheduling — done for you\n- Monthly analytics report with real recommendations\n\nTalk soon!",
+        "options": {}
+      },
+      "id": "02145b05-f44c-446f-9cd3-fda42ff0c834",
+      "name": "Email — Welcome Lead",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2,
+      "position": [
+        -224,
+        624
+      ],
+      "webhookId": "cff5aa2f-61e5-45e8-a18b-7d8bccf77c95",
+      "credentials": {
+        "smtp": {
+          "id": "tdBETvVkJmjnS3Kl",
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fromEmail": "onboarding@resend.dev",
+        "toEmail": "prindiquielv@gmail.com",
+        "subject": "🔥 New Lead — {{$node[\"Extract — Lead Data\"].json[\"lead_name\"]}}",
+        "text": "=New lead from your Tally form!\n\nName: {{$node[\"Extract — Lead Data\"].json[\"lead_name\"]}}\nEmail: {{$node[\"Extract — Lead Data\"].json[\"lead_email\"]}}\nCompany: {{$node[\"Extract — Lead Data\"].json[\"lead_company\"]}}\nBudget: {{$node[\"Extract — Lead Data\"].json[\"lead_budget\"]}}\nProblem: {{$node[\"Extract — Lead Data\"].json[\"lead_problem\"]}}\nSubmitted: {{$node[\"Extract — Lead Data\"].json[\"submitted_at\"]}}",
+        "options": {}
+      },
+      "id": "50eb9721-dede-4959-94cc-b63638614125",
+      "name": "Email — New Lead Alert",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2,
+      "position": [
+        -224,
+        784
+      ],
+      "webhookId": "161ad37e-2d14-408f-8cfb-c075aa916703",
+      "credentials": {
+        "smtp": {
+          "id": "tdBETvVkJmjnS3Kl",
+          "name": "SMTP account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook — Stripe Events": {
+      "main": [
+        [
+          {
+            "node": "IF — checkout.session.completed",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "IF — invoice.paid",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "IF — subscription.deleted",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF — checkout.session.completed": {
+      "main": [
+        [
+          {
+            "node": "Extract — Checkout Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF — invoice.paid": {
+      "main": [
+        [
+          {
+            "node": "Extract — Invoice Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF — subscription.deleted": {
+      "main": [
+        [
+          {
+            "node": "Extract — Cancellation Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract — Checkout Data": {
+      "main": [
+        [
+          {
+            "node": "Create a row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract — Invoice Data": {
+      "main": [
+        [
+          {
+            "node": "Create a row1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract — Cancellation Data": {
+      "main": [
+        [
+          {
+            "node": "Supabase — UPDATE status=cancelled",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supabase — UPDATE status=cancelled": {
+      "main": [
+        [
+          {
+            "node": "Email — Cancellation Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a row": {
+      "main": [
+        [
+          {
+            "node": "IF — one-time checkout paid",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF — one-time checkout paid": {
+      "main": [
+        [
+          {
+            "node": "Supabase — INSERT payment (checkout)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Email — New Client Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supabase — INSERT payment (checkout)": {
+      "main": [
+        [
+          {
+            "node": "Email — New Client Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a row1": {
+      "main": [
+        [
+          {
+            "node": "Email — Payment Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook — Tally Form": {
+      "main": [
+        [
+          {
+            "node": "Extract — Lead Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract — Lead Data": {
+      "main": [
+        [
+          {
+            "node": "Supabase — INSERT lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supabase — INSERT lead": {
+      "main": [
+        [
+          {
+            "node": "Email — Welcome Lead",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Email — New Lead Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "b9045708-cbda-4546-990a-059cb38617a0",
+  "meta": {
+    "instanceId": "5734724d48bb7a5c232f3e23c37877886301860172d6bbfb43c0f86741e930f3"
+  },
+  "id": "bjMLY7BjgzKrwi7A",
+  "tags": []
+}
