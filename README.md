@@ -12,9 +12,6 @@ It isn’t meant to replace a full billing or CRM product. It’s a lightweight 
 
 Supabase holds the tables the app reads (`payments`, `clients`, `leads`, optional `agent_sessions`). An n8n workflow listens to Stripe webhooks and your Tally form: successful checkouts create or update client rows and payment rows; form fills land as leads with a default status. The React app uses the Supabase anon key with row-level policies so it can read those tables and issue narrow updates (status changes on leads and clients).
 
-One practical wrinkle: many one-off Stripe Checkout purchases complete without ever emitting `invoice.paid`, while subscriptions still tend to show up there. The bundled workflow accounts for that split so one-time payments don’t silently disappear from `payments` while invoice-backed charges still flow through the familiar path.
-
-Row-level security for read/update is defined in `supabase/rls-select-dashboard.sql`; run it in the Supabase SQL editor when you align a new project with this app.
 
 ## Why bother in real life
 
@@ -28,3 +25,12 @@ The optional agent usage slice is there for the same reason: when you start logg
 - `workflows/` — n8n workflow export (Stripe + Tally → Supabase)  
 - `supabase/` — RLS script for dashboard access  
 - `database.sql` — table sketch for reference only  
+
+## Run it locally
+
+1. Install dependencies: `npm install`
+2. Create a `.env` in the project root with your Supabase project URL and anon key (the names the app reads are `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`).
+3. In Supabase, apply `supabase/rls-select-dashboard.sql` so the anon role can read (and update leads/clients if you use those controls).
+4. Start the dev server: `npm run dev` and open the URL Vite prints (usually `http://localhost:5173`).
+
+Production build: `npm run build`, then preview the static output with `npm run preview`.
